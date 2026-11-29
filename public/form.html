@@ -132,7 +132,7 @@ const saveDraft = () => { try { sessionStorage.setItem(draftKey(), JSON.stringif
   try {
     if (id) return start(await getJson('/api/forms/' + encodeURIComponent(id)));
     const { forms } = await getJson('/api/site');
-    if (!forms.length) return message('No open forms', 'There are no forms accepting responses right now. Check the news on the website.');
+    if (!forms.length) return message('No open forms', 'There are no forms accepting responses right now. Check the Early Bird page on the website.');
     if (forms.length === 1) return start(await getJson('/api/forms/' + forms[0].id));
     chooser(forms);
   } catch (e) { message('Form not available', e.message); }

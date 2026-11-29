@@ -11,9 +11,10 @@ npm start          # or: node server.js
 
 | Page | URL |
 |------|-----|
-| Website | `/` |
+| Home | `/` |
+| About / Gallery / Early Bird | `/about`, `/gallery`, `/early-bird` |
 | Form (one question per screen) | `/form` or `/form?f=<form id>` |
-| Admin | `/admin` |
+| Admin (not linked on the site — open the URL directly) | `/admin` |
 
 **First login:** username `admin`, password from the `ADMIN_PASSWORD` env var — or `cultural123` if it is not set.
 Change it right away in **Admin → My account** (the panel warns you until you do).
@@ -34,8 +35,8 @@ Usernames are not case-sensitive; extra team members (Admin → Team & roles) ar
 - **Excel & Sheets**
   - *Google Sheets auto-sync*: paste the Apps Script web-app URL (setup steps + script are inside the panel). Every new response lands in the sheet instantly. Test / send past responses / disconnect.
   - *Excel live link*: Excel → Data → From Web → paste link → Refresh All any time. Also works in Google Sheets with `=IMPORTDATA("link")`. “Reset link” revokes the old one.
-- **Announcements** — post, edit, delete. Newest shows on the homepage hero card.
-- **Photos** — upload (auto-resized), edit captions, choose the big first photo, delete.
+- **Early Bird** — post, edit, delete announcements. They appear on the Early Bird page, newest first.
+- **Photos** — upload (auto-resized), choose the big first photo, delete. Photos are shown without captions; the description field is only used as alt text.
 - **Team & roles** — give other people their own login. Roles: Owner, Editor, Data manager, Content manager, Responses viewer, or custom permissions. The server enforces every permission.
 
 ## Deploy on Vercel

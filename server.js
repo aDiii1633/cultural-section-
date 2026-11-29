@@ -11,7 +11,10 @@ const TYPES = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
 };
-const PAGES = { '/': '/index.html', '/admin': '/admin.html', '/admin/': '/admin.html', '/form': '/form.html', '/form/': '/form.html' };
+// Clean URLs: /about -> about.html (same as "cleanUrls" on Vercel). /about.html is sent to /about.
+const PAGE_NAMES = ['about', 'gallery', 'early-bird', 'form', 'admin'];
+const PAGES = { '/': '/index.html' };
+for (const n of PAGE_NAMES) PAGES['/' + n] = PAGES['/' + n + '/'] = `/${n}.html`;
 const API = /^\/(api|export|photo)\//;
 
 function serveStatic(res, p) {
