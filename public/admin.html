@@ -118,7 +118,7 @@ const can = p => state.me.perms.includes(p);
 
 const PERM_LABELS = {
   forms: 'Create & edit forms', responses: 'View, export & delete responses', connections: 'Excel / Google Sheets connections',
-  news: 'Post & edit announcements', photos: 'Upload & manage photos', users: 'Manage team & roles',
+  news: 'Post & edit Early Bird announcements', photos: 'Upload & manage photos', users: 'Manage team & roles',
 };
 const ROLES = {
   'Owner (everything)': ['forms', 'responses', 'connections', 'news', 'photos', 'users'],
@@ -167,7 +167,7 @@ function showLogin(msg = '') {
 const TABS = [
   ['forms', 'Forms & responses', () => can('forms') || can('responses')],
   ['connections', 'Excel & Sheets', () => can('connections')],
-  ['news', 'Announcements', () => can('news')],
+  ['news', 'Early Bird', () => can('news')],
   ['photos', 'Photos', () => can('photos')],
   ['team', 'Team & roles', () => can('users')],
   ['account', 'My account', () => true],
@@ -382,7 +382,7 @@ const views = {
     const title = h('input', { required: true, maxlength: 200, placeholder: 'e.g. Annual fest auditions on Friday', oninput: e => draft.title = e.target.value });
     const date = h('input', { type: 'date', value: draft.date, oninput: e => draft.date = e.target.value });
     const body = h('textarea', { maxlength: 4000, placeholder: 'Details, venue, time…', oninput: e => draft.body = e.target.value });
-    const heading = h('h2', { class: 'display' }, 'New announcement');
+    const heading = h('h2', { class: 'display' }, 'New Early Bird announcement');
     const submit = h('button', { class: 'btn btn-crimson', type: 'submit' }, 'Post announcement');
     const cancel = btn('Cancel edit', () => render());
     cancel.hidden = true;
@@ -406,7 +406,7 @@ const views = {
         h('div', { class: 'actions', style: 'margin-top:14px' }, submit, cancel)),
       h('section', { class: 'card' },
         h('div', { class: 'bar' }, h('h2', { class: 'display' }, 'Posted')),
-        h('p', { class: 'hint' }, 'The top one also appears in the glass card on the homepage.'),
+        h('p', { class: 'hint' }, 'These appear on the Early Bird page, newest first.'),
         state.announcements.length ? state.announcements.map(a => h('div', { class: 'item' },
           h('div', {}, h('strong', {}, a.title), h('small', {}, a.date + (a.body ? ' · ' + a.body.slice(0, 90) : ''))),
           h('div', { class: 'actions' },
@@ -436,13 +436,13 @@ const views = {
         } finally { up.disabled = false; up.textContent = 'Upload'; }
       }) },
         h('div', { class: 'bar' }, h('h2', { class: 'display' }, 'Add photos')),
-        h('div', { class: 'grid2' }, h('label', { class: 'lbl' }, 'Choose photos', files), h('label', { class: 'lbl' }, 'Caption (optional, applies to all)', caption)),
+        h('div', { class: 'grid2' }, h('label', { class: 'lbl' }, 'Choose photos', files), h('label', { class: 'lbl' }, 'Description for screen readers (optional, not shown on the site)', caption)),
         h('div', { class: 'actions', style: 'margin-top:14px' }, up)),
       h('section', { class: 'card' },
         h('div', { class: 'bar' }, h('h2', { class: 'display' }, 'Gallery')),
-        h('p', { class: 'hint' }, 'The first photo is shown big on the homepage. Use “Make first” to choose it.'),
+        h('p', { class: 'hint' }, 'The first photo is shown big on the Gallery page. Use “Make first” to choose it.'),
         state.photos.length ? h('div', { class: 'photos' }, state.photos.map((p, i) => {
-          const cap = h('input', { value: p.caption, maxlength: 200, 'aria-label': 'Caption', placeholder: 'Caption' });
+          const cap = h('input', { value: p.caption, maxlength: 200, 'aria-label': 'Description', placeholder: 'Description (not shown)' });
           const img = h('img', { src: p.src, alt: p.caption || 'Club photo', loading: 'lazy', style: `object-position:${p.pos || '50% 30%'}` });
           const focus = h('select', { 'aria-label': 'Which part of the photo to keep when it is cropped', onchange: act(async e => {
             await api(`/api/admin/photos/${p.id}`, 'PUT', { pos: e.target.value }); img.style.objectPosition = e.target.value; toast('Framing saved');
@@ -451,7 +451,7 @@ const views = {
             img,
             h('figcaption', {}, cap, h('label', { class: 'lbl' }, 'Keep in frame', focus),
               h('div', { class: 'actions' },
-                btn('Save', act(async () => { await api(`/api/admin/photos/${p.id}`, 'PUT', { caption: cap.value }); toast('Caption saved'); await refresh(); })),
+                btn('Save', act(async () => { await api(`/api/admin/photos/${p.id}`, 'PUT', { caption: cap.value }); toast('Description saved'); await refresh(); })),
                 i > 0 && btn('Make first', act(async () => { await api(`/api/admin/photos/${p.id}`, 'PUT', { toFront: true }); toast('Moved to the front'); await refresh(); })),
                 btn('Delete', confirmAct('Delete this photo?', async () => { await api(`/api/admin/photos/${p.id}`, 'DELETE'); toast('Photo deleted'); await refresh(); }), 'btn-danger'))));
         }))
