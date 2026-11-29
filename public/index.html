@@ -87,58 +87,10 @@
       </figure>
     </div>
   </section>
-
-  <section class="sec" id="gallery" aria-labelledby="gallery-title">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2 class="sec-title display" id="gallery-title"><span class="hash">#</span>Moments</h2>
-        <p class="sec-note">Snapshots from the stage, backstage and everything in between. Tap a photo to open it.</p>
-      </div>
-      <div class="gallery" id="gallery-grid"></div>
-      <div class="more" id="gallery-more" hidden><a class="btn btn-line" href="/gallery">See all photos</a></div>
-    </div>
-  </section>
-
-  <section class="sec" id="early-bird" aria-labelledby="early-bird-title">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2 class="sec-title display" id="early-bird-title"><span class="hash">#</span>Early Bird</h2>
-        <p class="sec-note">Early bird announcements, dates and offers — be the first to know.</p>
-      </div>
-      <div class="news" id="news-list"><p class="empty">Loading…</p></div>
-    </div>
-  </section>
-
-  <section class="sec" id="forms" aria-labelledby="forms-title">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <h2 class="sec-title display" id="forms-title"><span class="hash">#</span>Forms</h2>
-        <p class="sec-note">Sign-ups, auditions and event registrations. Each one opens on its own page.</p>
-      </div>
-      <div class="form-cards" id="form-cards"><p class="empty">Loading…</p></div>
-    </div>
-  </section>
 </main>
 
 <footer class="foot" data-foot></footer>
 
 <script src="/site.js"></script>
-<script>
-loadSite(({ announcements: list }) => {
-  const box = $('#news-list');
-  if (!list.length) return box.replaceChildren(h('p', { class: 'empty' }, 'No early bird announcements yet — check back soon.'));
-  box.replaceChildren(...list.map(a => {
-    const d = toDate(a.date);
-    return h('article', { class: 'news-item reveal' },
-      h('div', { class: 'date-chip', 'aria-hidden': 'true' },
-        h('b', {}, d ? String(d.getDate()) : '•'),
-        h('span', {}, d ? d.toLocaleString('en', { month: 'short' }).toUpperCase() : '')),
-      h('div', {},
-        h('h3', {}, a.title),
-        d && h('time', { class: 'sr-only', datetime: a.date }, d.toDateString()),
-        a.body && h('p', {}, a.body)));
-  }));
-}, { galleryLimit: 9 });
-</script>
 </body>
 </html>
