@@ -122,25 +122,9 @@
 
 <footer class="foot" data-foot></footer>
 
-<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-  <div class="lb-bar"><button class="btn btn-saffron" type="button" data-close>Close</button></div>
-  <button class="btn btn-line lb-nav lb-prev" type="button" data-step="-1" aria-label="Previous photo">‹ Prev</button>
-  <button class="btn btn-line lb-nav lb-next" type="button" data-step="1" aria-label="Next photo">Next ›</button>
-  <img alt="">
-</dialog>
-
 <script src="/site.js"></script>
 <script>
-fetch('/api/site').then(r => r.json()).then(({ announcements, photos, forms }) => {
-  renderEarlyBird(announcements);
-  renderGallery(photos);
-  renderForms(forms);
-  reveal();
-}).catch(() => {
-  for (const id of ['#news-list', '#form-cards']) $(id).replaceChildren(h('p', { class: 'empty' }, 'Could not load content. Please refresh the page.'));
-});
-
-function renderEarlyBird(list) {
+loadSite(({ announcements: list }) => {
   const box = $('#news-list');
   if (!list.length) return box.replaceChildren(h('p', { class: 'empty' }, 'No early bird announcements yet — check back soon.'));
   box.replaceChildren(...list.map(a => {
@@ -154,50 +138,7 @@ function renderEarlyBird(list) {
         d && h('time', { class: 'sr-only', datetime: a.date }, d.toDateString()),
         a.body && h('p', {}, a.body)));
   }));
-}
-
-// ---- gallery + lightbox (first 9 photos here, all of them on /gallery) ----
-const LIMIT = 9;
-let photoList = [], current = 0;
-const box = $('#lightbox');
-function openPhoto(i) {
-  current = (i + photoList.length) % photoList.length;
-  const p = photoList[current];
-  box.querySelector('img').src = p.src;
-  box.querySelector('img').alt = p.caption || 'Club photo';
-  box.querySelectorAll('.lb-nav').forEach(b => b.hidden = photoList.length < 2);
-  if (!box.open) box.showModal();
-}
-box.addEventListener('click', e => {
-  if (e.target === box || e.target.closest('[data-close]')) box.close();
-  const step = e.target.closest('[data-step]');
-  if (step) openPhoto(current + Number(step.dataset.step));
-});
-box.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight') openPhoto(current + 1);
-  if (e.key === 'ArrowLeft') openPhoto(current - 1);
-});
-
-function renderGallery(photos) {
-  photoList = photos.slice(0, LIMIT);
-  const grid = $('#gallery-grid');
-  if (!photos.length) return grid.replaceChildren(h('p', { class: 'empty' }, 'Photos are coming soon.'));
-  grid.replaceChildren(...photoList.map((p, i) =>
-    h('figure', {},
-      h('button', { type: 'button', 'aria-label': 'Open photo ' + (i + 1), onclick: () => openPhoto(i) },
-        h('img', { src: p.src, alt: p.caption || 'Club photo', loading: 'lazy', decoding: 'async', style: 'object-position:' + (p.pos || '50% 30%') })))));
-  $('#gallery-more').hidden = photos.length <= LIMIT;
-}
-
-function renderForms(forms) {
-  const box = $('#form-cards');
-  if (!forms.length) return box.replaceChildren(h('p', { class: 'empty' }, 'No open forms right now. Check the Early Bird board!'));
-  box.replaceChildren(...forms.map(f =>
-    h('a', { class: 'form-tile reveal', href: '/form?f=' + f.id },
-      h('h3', { class: 'display' }, f.title),
-      f.description && h('p', {}, f.description),
-      h('div', { class: 'go' }, h('small', {}, `${f.questions} questions · ~${Math.max(1, Math.round(f.questions * 0.3))} min`), h('span', {}, 'Start →')))));
-}
+}, { galleryLimit: 9 });
 </script>
 </body>
 </html>

@@ -28,13 +28,31 @@
       <div class="news" id="news-list"><p class="empty">Loading…</p></div>
     </div>
   </section>
-</main>
+  <section class="sec" id="gallery" aria-labelledby="gallery-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="sec-title display" id="gallery-title"><span class="hash">#</span>Moments</h2>
+        <p class="sec-note">Snapshots from the stage, backstage and everything in between. Tap a photo to open it.</p>
+      </div>
+      <div class="gallery" id="gallery-grid"><p class="empty">Loading…</p></div>
+      <div class="more" id="gallery-more" hidden><a class="btn btn-line" href="/gallery">See all photos</a></div>
+    </div>
+  </section>
+  <section class="sec" id="forms" aria-labelledby="forms-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="sec-title display" id="forms-title"><span class="hash">#</span>Forms</h2>
+        <p class="sec-note">Sign-ups, auditions and event registrations. Each one opens on its own page.</p>
+      </div>
+      <div class="form-cards" id="form-cards"><p class="empty">Loading…</p></div>
+    </div>
+  </section></main>
 
 <footer class="foot" data-foot></footer>
 
 <script src="/site.js"></script>
 <script>
-fetch('/api/site').then(r => r.json()).then(({ announcements: list }) => {
+loadSite(({ announcements: list }) => {
   const box = $('#news-list');
   if (!list.length) return box.replaceChildren(h('p', { class: 'empty' }, 'No early bird announcements yet — check back soon.'));
   box.replaceChildren(...list.map(a => {
@@ -48,8 +66,7 @@ fetch('/api/site').then(r => r.json()).then(({ announcements: list }) => {
         d && h('time', { class: 'sr-only', datetime: a.date }, d.toDateString()),
         a.body && h('p', {}, a.body)));
   }));
-  reveal();
-}).catch(() => $('#news-list').replaceChildren(h('p', { class: 'empty' }, 'Could not load announcements. Please refresh the page.')));
+}, { galleryLimit: 9 });
 </script>
 </body>
 </html>
